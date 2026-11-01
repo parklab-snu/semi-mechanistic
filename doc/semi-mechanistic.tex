@@ -223,13 +223,15 @@ We return to this point later.
 \includegraphics[width=\textwidth]{../figure_rep_comb/figure_rep_comb_all.pdf}
 \caption{
 \textbf{Summary of simulation-recovery experiments.}
-(A) Comparisons between the assumed (black) and estimated (red) changes in annual transmission rates.
-(B) Mean bias across estimated changes in annual transmission rates for each replicates.
+(A) Comparisons between the assumed (black lines) and estimated (colored lines) changes in seasonal transmission rates for each replicate.
+(B) Comparisons between the assumed (black lines) and estimated (colored lines) changes in annual transmission rates for each replicate.
+(C) Mean bias across estimated changes in combined transmission rates for each replicate.
+The combined transmission rate is calculated by multiplying seasonal and annual transmission rates.
 The black dashed line represents zero bias.
-The red line represents the average value across replicates.
-(C) Mean coverage probability across estimated changes in annual transmission rates for each replicates.
+The colored line represents the mean value across replicates, averaged within each year.
+(C) Mean coverage probability across estimated changesin combined transmission rates for each replicate.
 The black dashed line represents the nominal coverage probability (0.9).
-The red line represents the average value across replicates.
+The colored line represents the mean value across replicates, averaged within each year.
 }
 \end{figure}
 
@@ -237,9 +239,9 @@ The estimated increase in transmission $\delta(t)$ despite increasing variolatio
 Thus, we performed simulation-recovery experiments, where we generated 10 synthetic time series using the estimated parameter values and fitted the same model to each time series independently (Figure 3).
 As a null experiment, we also generated 10 synthetic time series with no long-term changes in transmission by setting $\delta(t)=1$.
 We repeated both experiments using a stochastic model to generate synthetic time series, resulting in a total of 40 simulated time series.
-For simplicity, we compare two 
+For simplicity, we compare two models: one that assumes independent priors on both seasonal and annual transmission terms and another that assumes random walk priors on both.
 
-We found that our model is able to accurately recover long-term changes in transmission (Figure 3A).
+We found that our model is able to accurately recover patterns in seasonal and long-term changes in transmission (Figure 3A).
 Across all 10 simulations, the model was able to accurately capture the observed epidemic patterns with $R^2$ values over 0.7 consistently.
 However, our methodology introduced some bias ($\approx 4\%$; Figure 3B) and provided low coverage values ($\approx 0.7$; Figure 3C), suggesting overly narrow credible intervals.  
 

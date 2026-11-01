@@ -69,7 +69,6 @@ fitdata <- lapply(1:nrow(scenarios), function(i) {
   bind_rows() %>%
   mutate(column=factor(column, levels=scenarios$column))
 
-
 fitdata <- fitdata %>%
   filter(
     !(fit==5 & column=="Stochastic\nFull change")
@@ -112,17 +111,6 @@ common <- list(
   )
 )
 
-g0 <- ggplot(filter(fitdata, parameter=="cases", fit==1L)) +
-  geom_point(data=filter(truedata, parameter=="cases"),
-             aes(x, true), shape=".", na.rm=TRUE) +
-  geom_ribbon(aes(x, ymin=lwr, ymax=upr, fill=group), alpha=0.25) +
-  geom_line(aes(x, est, col=group), linewidth=0.3) +
-  scale_x_continuous("Year", expand=c(0, 0)) +
-  scale_y_continuous("Weekly deaths\n(replicate 1)", expand=expansion(mult=c(0, 0.05))) +
-  common +
-  scale_fill_manual("", values=cols) +
-  theme(strip.text=element_text(), legend.position="top")
-
 plot_fit <- function(parameter_name) {
   ggplot(filter(fitdata, parameter==parameter_name)) +
     geom_line(aes(x, est, group=interaction(fit, group), col=group)) +
@@ -136,7 +124,10 @@ g1 <- plot_fit("beta") +
                      breaks=c(1, 11, 21, 31, 41, 51),
                      labels=c("Wk 1", "Wk 11", "Wk 21", "Wk 31", "Wk 41", "Wk 51")) +
   scale_y_continuous("Seasonal\ntransmission rate\n(1/week)",
-                     expand=expansion(mult=0.05))
+                     expand=expansion(mult=0.05)) +
+  theme(
+    legend.position = "top"
+  )
 
 g2 <- plot_fit("epsilon") +
   geom_hline(yintercept=1, lty=2) +
@@ -160,7 +151,7 @@ g5 <- ggplot(coverdata) +
   scale_y_continuous("Coverage,\ncombined transmission", limits=c(0, 1)) +
   common
 
-gcomb <- ggarrange(g0, g1, g2, g4, g5, ncol=1,
-                   labels=c("A", "B", "C", "D", "E"))
+gcomb <- ggarrange(g1, g2, g4, g5, ncol=1,
+                   labels=c("A", "B", "C", "D"))
 
-ggsave("figure_rep_comb_all.pdf", gcomb, width=10, height=10)
+ggsave("figure_rep_comb_all.pdf", gcomb, width=10, height=8)
