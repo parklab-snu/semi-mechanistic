@@ -126,7 +126,8 @@ g1 <- plot_fit("beta") +
   scale_y_continuous("Seasonal\ntransmission rate\n(1/week)",
                      expand=expansion(mult=0.05)) +
   theme(
-    legend.position = "top"
+    legend.position = "top",
+    strip.text=element_text()
   )
 
 g2 <- plot_fit("epsilon") +
