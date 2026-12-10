@@ -8,7 +8,7 @@ source("../script/script_data.R")
 source("../R/colors.R")
 
 load("../stanfit_main/stanfit_sir_default_sep_rho.rda")
-load("../stanfit_main/stanfit_sir_default.rda")
+load("../stanfit_main/stanfit_sir_default_sep.rda")
 
 data_filter <- data_final %>%
   filter(year < 1796)
@@ -20,7 +20,7 @@ group[group==7] <- 6
 
 all_summ <- list(
   `Separate, time-varying reporting`=summary_sir_default_sep_rho_laplace,
-  `Joint, constant reporting`=summary_sir_default_laplace
+  `Separate, constant reporting`=summary_sir_default_sep_laplace
 )
 
 rhodata <- lapply(all_summ, function(x) {
@@ -48,7 +48,7 @@ rhodata <- lapply(all_summ, function(x) {
     .id="group"
   )
 
-colors_this <- c(colors_default[1], colors_new[1])
+colors_this <- c(colors_new[1], colors_new[4])
 
 g0 <- ggplot(rhodata) +
   geom_ribbon(aes(year+week/52, ymin=lwr, ymax=upr, fill=group), alpha=0.3) +

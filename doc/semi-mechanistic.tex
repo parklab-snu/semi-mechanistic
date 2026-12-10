@@ -98,10 +98,19 @@
 }
 \newline
 \\
-Sang Woo Park\textsuperscript{1,*}, Bjarke Frost Nielsen, Wakinyan Benhamou, David Earn, Emily Howerton, Jae Kyoung Kim
+Sang Woo Park\textsuperscript{1,2,*}, Bjarke Frost Nielsen\textsuperscript{3,4}, Wakinyan Benhamou\textsuperscript{5,6}, David Earn\textsuperscript{7,8}, Emily Howerton\textsuperscript{5,6}, Jae Kyoung Kim\textsuperscript{9,10}
 \\
 \bigskip
-\textbf{1} School of Biological Sciences, Seoul National University, Seoul, Korea
+\textbf{1} School of Biological Sciences, Seoul National University, Seoul, Republic of Korea\\
+\textbf{2} Institute for Data Innovation in Science, Seoul National University, Seoul, Republic of Korea\\
+\textbf{3} Niels Bohr Institute, University of Copenhagen, Copenhagen, Denmark\\
+\textbf{4} PandemiX Center, Roskilde University, Roskilde, Denmark\\
+\textbf{5} High Meadows Environmental Institute, Princeton University, Princeton, NJ, USA\\
+\textbf{6} Department of Ecology and Evolutionary Biology, Princeton University, Princeton, NJ, USA
+\textbf{7} Department of Mathematics and Statistics, McMaster University, Hamilton, Ontario, Canada
+\textbf{8} M.G. DeGroote Institute for Infectious Disease Research, McMaster University, Hamilton, Ontario, Canada
+\textbf{9} Biomedical Mathematics Group, Pioneer Research Center for Mathematical and Computational Sciences, Institute for Basic Science, Daejeon, Republic of Korea
+\textbf{10} Department of Mathematical Sciences, KAIST, Daejeon, Republic of Korea
 \bigskip
 
 *Corresponding author: sangwoopark@snu.ac.kr
@@ -191,8 +200,8 @@ Implementation details are provided in the Materials and Methods section.
 (A) Observed data (black points) and model fits (colored lines).
 Colors represent different prior assumptions about seasonal transmission $\tsub{\beta}{seas}(t)$ and long-term transmission $\delta(t)$ terms.
 (B) Relationships between the fitted and observed values.
-(B) Estimated seasonal transmission rate.
-(C) Estimated multiplicative changes in annual transmission.
+(C) Estimated seasonal transmission rate.
+(D) Estimated multiplicative changes in annual transmission.
 Colored lines indicate the posterior median estimate and shaded regions represent the 90\% credible interval.
 }
 \end{figure}
@@ -305,7 +314,7 @@ Allowing for these differences gave generally higher estimates of the annual tra
 \begin{figure}[!pth]
 \caption{
 \textbf{Jointly estimating separate seasonal transmission patterns for each period and time-varying reporting rates.}
-(A) Estimated reporting rates under two models, assuming constant reporting and one seasonal transmission pattern for the full time series (red) or time-varying reporting and separate seasonal patterns for each period (blue).
+(A) Estimated reporting rates under two models, assuming constant reporting (blue) or time-varying reporting (pink) with separate seasonal patterns for each period.
 (B) Observed data (black points) and model fits (colored lines).
 (C) Relationships between the fitted and observed values.
 Colored lines represent the best fitting linear regression lines.
@@ -319,22 +328,22 @@ In (A), (B), and (E), colored lines show posterior medians and shaded regions sh
 }
 \end{figure}
 
-So far, we assumed a fixed reporting rate throughout the entire study period, which was estimated to be around  12.8\% (90\% CI: 12.6\%--12.9\%) (Figure 5A).
+So far, we assumed a fixed reporting rate throughout the entire study period, which was estimated to be around  12.6\% (90\% CI: 12.5\%--12.8\%) (Figure 5A).
 However, it is unlikely for reporting rate to stay constant over a such long period of time.
 To test the effect of changing reporting rates in our estimates of long-term changes in transmission, we allowed the reporting rate to change exponentially over time and refitted the model.
 In doing so, we also estimated separate seasonal transmission in each period as we did in our previous analysis and compared the resulting fit with the original model, which assumes constant reporting and a single seasonal transmission term across the entire period.
 Under this assumption, we estimated the reporting rate to increase from 9.7\% to 15.6\% over 126 years, corresponding to a 1.6 fold increase (Figure 5A).
 
-Overall, the two models gave similar fits to weekly deaths, although the model with time-varying reporting and separate seasonal patterns gave higher $R^2$ values in each period (Figure 5B,C).
+Overall, the two models gave similar fits to weekly deaths, although the model with time-varying reporting and separate seasonal patterns gave higher $R^2$ values in 4 out of 6 periods (Figure 5B,C).
 The estimated seasonal patterns were similar to those in Figure 4C (Figure 5D).
 While qualitative patterns in in the estimated long-term transmission rate remained robust (e.g., increase in transmission from the early 1700s to 1770s and a decrease in transmission in the late 1780s), the exact values differed substantially from our initial estimates based on fixed reporting rate (Figure 5E).
 
 These analyses showed that an increase in transmission from the early 1700s to 1770s is likely robust.
-However, they also indicate potential challenges in deciding which model is best supported from comparing model fits to time series data alone---in fact, most of the model variations we considered here give largely similar fits.
+However, they also indicate potential challenges in deciding which model is best supported from comparing model fits to time series data alone.
 Instead, we asked whether the inferred periodicity from model fits are consistent with changes in observed periodicity by calculating the intrinsic epidemic period from the annual averages of transmission and demographic rates (Figure 5F).
-In particular, the model with time-varying reporting and separate seasonal patterns gave $\approx 2$ year periodicity between 1720 and 1770s, which is consistent with the observed biennial epidemic pattern (Figure 5F).
-In contrast, the model with constant reporting and a shared seasonal pattern gave 3--4 year periodicity during the same period; instead the model tries to explain the biennial epidemic pattern by alternating an increasing and decreasing pattern in the annual transmission term (Figure 5E).
-Therefore, we tentatively conclude that the model with time-varying reporting and separate seasonal patterns provides a better explanation for the observed epidemic dynamics.
+The model with time-varying reporting gave $\approx 2$ year periodicity between 1720 and 1770s, which is consistent with the observed biennial epidemic pattern (Figure 5F).
+The model with constant reporting gave 3--4 year periodicity during the same period, and instead tried to explain the biennial epidemic pattern by alternating an increasing and decreasing pattern in the annual transmission term (Figure 5E).
+Therefore, we tentatively conclude that the model with time-varying reporting provides a better explanation for the observed epidemic dynamics.
 
 \section*{Discussion}
 
@@ -370,9 +379,9 @@ Nonetheless, we found that a model assuming independent prior distributions mini
 Second, our framework assumes a deterministic transmission process, but real-world transmission events are intrinsically stochastic \citep{he2010plug}.
 This assumption partly depends on our decision to implement the framework in \texttt{stan}, which offers the ability to perform Hamiltonian Monte Carlo but does not support sampling discrete parameters \citep{carpenter2017stan}.
 This modeling choice also reflects our goal to keep the inference fast and efficient.
-For example, fitting the most complex model shown in Figure 5 through 100 optimizations and a laplace approximation can be run on a 2023 16-inch MacBook Pro within 4 minutes using 8 parallel cores.
+For example, fitting the most complex model shown in Figure 5 through 100 optimizations and a Laplace approximation can be run on a 2023 16-inch MacBook Pro within 4 minutes using 8 parallel cores.
 While previous studies suggested that fitting deterministic models to stochastic systems can give overly narrow uncertainty ranges \citep{king2015avoidable}, our simulation-recovery experiments showed that our framework can give appropriate levels of uncertainty ranges.
-These results do not ncessarily contradict each other: the multiplicative annual transmission term can implicitly capture stochastic effects that accumulate over the course of an epidemic, allowing the model to deviate from its deterministic trajectory.
+These results do not necessarily contradict each other: the multiplicative annual transmission term can implicitly capture stochastic effects that accumulate over the course of an epidemic, allowing the model to deviate from its deterministic trajectory.
 Future studies should thus explore when semi-mechanistic, deterministic models can sufficiently capture stochastic transmission dynamics.
 
 Finally, identifying the drivers of the estimated transmission trajectory remains a significant challenge for semi-mechanistic models.
@@ -607,6 +616,8 @@ Colored lines indicate the posterior median estimate.
 Shaded regions represent the 90\% credible interval.
 }
 \end{figure}
+
+\pagebreak
 
 \bibliography{semi-mechanistic}
 
