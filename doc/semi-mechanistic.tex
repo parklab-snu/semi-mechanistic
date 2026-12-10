@@ -98,7 +98,7 @@
 }
 \newline
 \\
-Sang Woo Park\textsuperscript{1,*}, To be invited
+Sang Woo Park\textsuperscript{1,*}, Bjarke Frost Nielsen, Wakinyan Benhamou, David Earn, Emily Howerton, Jae Kyoung Kim
 \\
 \bigskip
 \textbf{1} School of Biological Sciences, Seoul National University, Seoul, Korea
@@ -112,12 +112,9 @@ Sang Woo Park\textsuperscript{1,*}, To be invited
 Understanding how disease transmission changes over time is a key challenge for predicting and preventing future outbreaks.
 However, such efforts are often hampered by the many endogenous and exogenous factors that jointly affect transmission, including host immunity, demography, behavior, environmental conditions, and viral evolution.
 Here, we developed a Bayesian semi-mechanistic approach for jointly estimating seasonal variation and flexible long-term changes in transmission without explicitly specifying these drivers.
-An analysis of historical smallpox mortality data from London spanning more than 120 years suggested that considerable changes in transmission occurred over this period.
-
-
-Simulation-recovery experiments demonstrated the feasibility of accurately estimating such changes, although small bias and improper uncertainty quantification remained an issue.
-Allowing for time-varying reporting rate further illustrated that several major temporal features of the estimated trajectory can remain robust, although the magnitude and timing of some changes were sensitive to this assumption.
-Further development of this framework could help test hypotheses about the drivers of long-term changes in disease transmission.
+Analyses of historical smallpox mortality data from London spanning more than 120 years indicate that variolation may have contributed to an increase in small transmission.
+Simulation-recovery experiments and sensitivity analyses demonstrate the robustness of our conclusions and feasibility of extending the framework.
+Further development of this framework could help test hypotheses about the drivers of long-term changes in the transmission of other infectious diseases.
 
 \pagebreak
 
@@ -243,10 +240,6 @@ Thus, we performed simulation-recovery experiments, where we generated 10 synthe
 As a null experiment, we also generated 10 synthetic time series with no long-term changes in transmission by setting $\delta(t)=1$.
 We repeated both experiments using a stochastic model to generate synthetic time series, resulting in a total of 40 simulated time series.
 For simplicity, we compare two models: one that assumes independent priors on both seasonal and annual transmission terms and another that assumes random walk priors on both.
-
-Across the 40 simulations, we found that our semi-mechanistic model was generally able to capture the overall epidemic patterns under both prior assumptions (\swp{SUPP}).
-However, in one of the stochastic simulations with annual changes in transmission, the model assuming random walk priors broke down?? \swp{Need to check what happeend}. 
-We therefore excluded this replicate from further comparison.
 
 Under both prior assumptions, the semi-mechanistic model was able to recover the seasonal transmission pattern despite some underestimation (Figure 3A).
 Similarly, the model recovered the assumed changes in annual transmission, but the estimated values tended to be higher than the assumed values (Figure 3B).
@@ -409,9 +402,9 @@ specifically, we calculated the difference between the weekly rate of population
 \subsection*{Mathematical model}
 
 To demonstrate the feasibility of estimating long-term changes in transmission, we decided to rely on the simplest transmission model, namely the SIR model \citep{bjornstad2002dynamics}.
-Assuming density dependent transmission, the discrete time SIR model can be written as:
+Assuming density-dependent transmission, the discrete time SIR model can be written as:
 \begin{align}
-\mathrm{FOI}(t) &= \beta(t) (I(t) + \omega) \\
+\mathrm{FOI}(t) &= \beta(t) (I(t-\Delta t) + \omega) \\
 \Delta S(t) &= \left[1- \exp(-(\mathrm{FOI}(t) + d(t)) \Delta t )\right] S(t-\Delta t)\\
 N_{SI}(t) &= \frac{\mathrm{FOI}(t)\Delta S(t)}{\mathrm{FOI}(t) + d(t)} \\
 \Delta I(t) &= \left[1- \exp(-(\gamma + d(t)) \Delta t )\right] I(t-\Delta t)\\
@@ -424,7 +417,9 @@ $\beta(t)$ represents the transmission rate;
 $\omega$ represents the number of imported infections;
 $\gamma$ represents the recovery rate;
 $d(t)$ represents the death rate;
-and $b(t)$ represents the birth rate.
+$b(t)$ represents the birth rate;
+and $\Delta t = 1\,\mathrm{week}$ represents the simulation time step.
+
 The transmission rate is decomposed into a seasonal term $\tsub{\beta}{seas}(t)$ and a multiplicative time-varying transmission term $\delta(t)$:
 \begin{equation}
 \beta(t) = \frac{\tsub{\beta}{seas}(t) \delta(t)}{N_{1670}},
@@ -445,15 +440,20 @@ Then, we describe our implementation in Stan.
 Previous studies utilizing similar framework for estimating the impact of COVID-19 interventions relied on random-walk priors to constrain the shape of transmission pattern \citep{park2024predicting,nielsen2025complex,park2025interplay}.
 Here, we compared random-walk and independent prior assumptions for both the seasonal transmission rate $\tsub{\beta}{seas}(t)$ and the annual transmission multiplier $\delta(t)$.
 
-For the seasonal term, independent priors were modeled on a log scale:
+The seasonal term were assumed to vary every week with a periodicity of 1 year:
 \begin{equation}
-\log\tsub{\beta}{seas}(t) \sim \mathrm{Normal}(0.5, 0.2), \quad t=1,\dots,52.
+\tsub{\beta}{seas}(t) = \tsub{\kappa}{seas}(w(t)),
+\end{equation}
+where $w(t)\in\{1,\dots,52\}$ represents the week of the year at time $t$.
+For this weekly seasonal term, independent priors were modeled on a log scale:
+\begin{equation}
+\log\tsub{\kappa}{seas}(w) \sim \mathrm{Normal}(0.5, 0.2), \quad w=1,\dots,52.
 \end{equation}
 Combined with the assumed mean infectious period of 3 weeks, the prior distribution of the basic reproduction number has a median of 4.9 and a 95\% quantile of 3.3--7.3 at the reference population size in 1670.
 A cyclic, random-walk priors were modeled by further imposing the following prior distribution, while retaining the original priors to constrain the parameter range \citep{park2025interplay}:
 \begin{align}
-\log\tsub{\beta}{seas}(t+1) &\sim \mathrm{Normal}(\log\tsub{\beta}{seas}(t), \tsub{\sigma}{seas}), \quad t=1,\dots,51  \\
-\log\tsub{\beta}{seas}(1) &\sim \mathrm{Normal}(\log\tsub{\beta}{seas}(52), \tsub{\sigma}{seas})\\
+\log\tsub{\kappa}{seas}(w+1) &\sim \mathrm{Normal}(\log\tsub{\kappa}{seas}(w), \tsub{\sigma}{seas}), \quad w=1,\dots,51  \\
+\log\tsub{\kappa}{seas}(1) &\sim \mathrm{Normal}(\log\tsub{\kappa}{seas}(52), \tsub{\sigma}{seas})\\
 \tsub{\sigma}{seas} &\sim \textrm{Half-Normal}(0, 0.1)
 \end{align}
 where the standard deviation $\tsub{\sigma}{seas}$ determines the smoothness of the seasonal transmission rate.
@@ -510,13 +510,42 @@ where $t$ represents time in years and $k=365/(30000)$ represents a scaling fact
 
 \subsection*{Simulation studies}
 
-To evaluate the ability of a semi-mechanistic model to correctly infer seasonal and long-term variation in transmission rates, we generated a synthetic data set using median posterior estimates from the smallpox analysis.
+To evaluate the ability of a semi-mechanistic model to correctly infer seasonal and long-term variation in transmission rates, we generated a synthetic data set based on the median posterior estimates from the smallpox analysis.
 We then fitted the same model using the same process as outlined above, using 100 random starting values for optimization.
 We repeated the analysis 10 times.
 
 As a negative control, we also simulated the model without long-term changes in transmission rates, thus fixing $\epsilon = 0$. 
 We then fitted the same model using the same process as outlined above, using 100 random starting values for optimization, repeating the analysis 10 times.
-For both simulation studies, we compute relative bias and coverage probabilities (using 90\% credible interval) for the estimated long-term changes in transmission.
+Both deterministic and stochastic models were used to generate synthetic data in each scenario, resulting in the total of 40 simulations.
+Details of the stochastic model are provided in Supplementary Text.
+
+
+In one stochastic simulation, a model assuming random walk priors consistently gave extreme overestimation of peak incidence and an extreme estimates for $\delta(t)$.
+We therefore excluded this replicate from the comparison under both prior assumptions.
+For all other simulation studies, we calculated relative bias and coverage for the combined transmission rate, $\beta(t) = \tsub{\beta}{seas}(t)\delta(t)/N_{1670}$.
+For each week in each replicate, we calculated relative bias by taking the difference between the posterior median and the true value, and dividing by the true value. 
+We also recorded whether the corresponding 90\% credible interval contained the true value.
+We then averaged relative bias and coverage across weeks and replicates within each year, separately for each simulation scenario and prior assumption.
+To summarize performance over the full time series, we averaged the resulting yearly values across years.
+
+\subsection*{Epidemic periodicity}
+
+To assess whether the fitted models captured changes in epidemic periodicity, we compared the intrinsic period implied by each model with the period estimated from the mortality time series (Figure 5F). 
+We applied a Morlet wavelet transform to the square-root-transformed weekly death counts using \texttt{WaveletComp} \citep{wavelet}, setting missing counts to zero and detrending the series with a LOESS span of 0.9. 
+For each week, we calculated the mean period between 0.5 and 16 years, weighted by wavelet power, and then averaged the weekly estimates within each year.
+
+To estimate the intrinsic period, we held transmission and demographic rates fixed at their annual averages. 
+Following \cite{hempel2015century}, we accounted for unequal birth and death rates by approximating the basic reproduction number in year $y$ as
+\begin{equation}
+\mathcal R_{0,\mathrm{eff}}(y) \approx \frac{\bar b_y}{\bar d_y} \times \frac{\hat\beta(t)N(t)}{q},
+\end{equation}
+where $\bar b_y$ and $\bar d_y$ represent the annual means of the weekly per-capita birth and death rates, 
+and $q=1-\exp(-\gamma\Delta t)=1/3$ represents the weekly recovery probability with $\Delta t=1,\mathrm{week}$.
+Then, the intrinsic period can be approximated as \citep{anderson1982directly}:
+\begin{equation}
+T_y \approx \frac{2\pi}{52}\sqrt{\frac{L_y D}{\mathcal R_{0,\mathrm{eff}}(y)-1}},
+\end{equation}
+where $L_y=1/\bar d_y$ and $D=1/q$ are the mean lifespan and infectious period in weeks.
 
 \pagebreak
 
@@ -525,12 +554,34 @@ For both simulation studies, we compute relative bias and coverage probabilities
 \setcounter{equation}{0}
 \setcounter{figure}{0}
 
+\section*{Supplementary Text}
+
+\subsection*{Stochastic simulation}
+
+A stochastic version of the SIR model is implemented based on the Euler-multinomial scheme \citep{king2016statistical}:
+\begin{align}
+\mathrm{FOI}(t) &= \beta(t)\bigl[I(t-\Delta t)+\omega\bigr],\\
+B(t) &\sim \mathrm{Poisson}\!\left(b(t)N(t-\Delta t)\Delta t\right),\\
+\Delta S(t) &\sim \mathrm{Binomial}\!\left(S(t-\Delta t),\,1-\exp[-(\mathrm{FOI}(t)+d(t))\Delta t]\right),\\
+N_{SI}(t) &\sim \mathrm{Binomial}\!\left(\Delta S(t),\,\frac{\mathrm{FOI}(t)}{\mathrm{FOI}(t)+d(t)}\right),\\
+\Delta I(t) &\sim \mathrm{Binomial}\!\left(I(t-\Delta t),\,1-\exp[-(\gamma+d(t))\Delta t]\right),\\
+N_{IR}(t) &\sim \mathrm{Binomial}\!\left(\Delta I(t),\,\frac{\gamma}{\gamma+d(t)}\right),\\
+\Delta R(t) &\sim \mathrm{Binomial}\!\left(R(t-\Delta t),\,1-\exp[-d(t)\Delta t]\right),\\
+S(t) &= S(t-\Delta t)+B(t)-\Delta S(t),\\
+I(t) &= I(t-\Delta t)+N_{SI}(t)-\Delta I(t),\\
+R(t) &= R(t-\Delta t)+N_{IR}(t)-\Delta R(t),
+\end{align}
+where $B(t)$ represents the number of births.
+All other parameters are defined as in the deterministic model.
+
+\pagebreak
+
 \section*{Supplementary Figure}
 
 \begin{figure}[!ht]
 \includegraphics[width=\textwidth]{../figure_cumulative/figure_cumulative_default.pdf}
 \caption{
-\textbf{Sensitivity of model fits to smallpox deaths across different time frames without random walk priors.}
+\textbf{Sensitivity of model fits to smallpox deaths across different time frames with independent priors.}
 (A) Observed data (black points) and model fits (colored lines).
 Colors represent different assumptions about fitting time frames.
 (B) Relationships between the fitted and observed values.
